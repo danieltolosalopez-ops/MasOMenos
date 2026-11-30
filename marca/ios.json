@@ -1,0 +1,8 @@
+{
+  "estiloBarra": "UIStatusBarStyleLightContent",
+  "permisos": {},
+  "plist": {
+    "CFBundleLocalizations": ["es", "en", "fr", "pt", "it", "de"],
+    "CFBundleDevelopmentRegion": "es"
+  }
+}

@@ -1,0 +1,59 @@
+# Genera las cifras del juego (Banco Mundial y Wikidata) y los retos diarios, los guarda en public/datos
+# y vuelve a publicar la web y la app. Se lanza sola el día 1 de cada mes, cuando cambia el generador,
+# o a mano desde la pestaña Actions. Los retos ya jugados y los de las próximas dos semanas no cambian.
+name: Generar los datos
+
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/datos.mjs'
+      - 'public/juego.js'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: datos
+  cancel-in-progress: false
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generar los datos del juego
+        run: node scripts/datos.mjs public/datos
+
+      - name: Pruebas con los datos nuevos
+        run: node --test test/*.test.mjs
+
+      - name: Guardar los datos y volver a publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/datos
+          if git diff --cached --quiet; then
+            echo "Los datos no han cambiado."
+            exit 0
+          fi
+          git commit -m "Datos: cifras y retos diarios actualizados"
+          git pull --rebase --quiet || true
+          git push
+          # Los cambios que sube GitHub Actions no lanzan otros workflows por sí solos: se lanzan aquí.
+          gh workflow run web.yml --ref main
+          gh workflow run android.yml --ref main
+          gh workflow run ios.yml --ref main
+          gh workflow run capturas.yml --ref main

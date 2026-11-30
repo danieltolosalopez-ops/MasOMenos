@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Más o Menos · El mundo en cifras</title>
+  <meta name="description" content="Juego diario: ¿qué país tiene más habitantes, qué montaña es más alta, qué río es más largo? 10 duelos de cifras cada día. More or Less: the world in numbers.">
+  <meta name="theme-color" content="#18191D">
+  <meta property="og:title" content="Más o Menos · More or Less">
+  <meta property="og:description" content="El mundo en cifras: 10 duelos cada día. The world in numbers: 10 duels every day.">
+  <meta property="og:image" content="icons/icon-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/archivo-black.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Menú -->
+  <section id="inicio" class="pantalla inicio">
+    <header class="portada">
+      <h1 class="marca" data-t="marca">Más o Menos</h1>
+      <p class="lema" data-t="lema">El mundo en cifras</p>
+    </header>
+
+    <article class="bloque diario">
+      <div>
+        <h2 data-t="retoDia">Reto del día</h2>
+        <p class="muted" id="diario-sub"></p>
+      </div>
+      <button class="boton grande" type="button" id="btn-diario" data-t="jugar">Jugar</button>
+    </article>
+
+    <article class="bloque">
+      <h2 data-t="infinito">Modo infinito</h2>
+      <p class="muted" data-t="infinitoTxt">Encadena aciertos hasta que falles.</p>
+      <div class="temas" id="temas" role="list"></div>
+    </article>
+
+    <nav class="pie">
+      <button class="enlace" type="button" id="btn-estadisticas" data-t="estadisticas">Estadísticas</button>
+      <button class="enlace" type="button" id="btn-ajustes" data-t="ajustes">Ajustes</button>
+      <button class="enlace" type="button" id="btn-ayuda" data-t="ayuda">Cómo se juega</button>
+    </nav>
+    <p class="cargando" id="cargando" data-t="cargando">Preparando las cifras…</p>
+  </section>
+
+  <!-- Partida -->
+  <section id="juego" class="pantalla juego" hidden>
+    <header class="barra">
+      <button class="icono" type="button" id="btn-salir" data-t-attr="aria-label:menu" aria-label="Menú">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <p id="progreso" class="progreso" aria-live="polite"></p>
+      <ol id="puntos" class="puntos" aria-hidden="true"></ol>
+    </header>
+
+    <div class="duelo" id="duelo">
+      <article class="carta conocida" id="carta-a" aria-live="polite"></article>
+      <div class="cinta" aria-hidden="true"><span id="pregunta"></span></div>
+      <article class="carta misterio" id="carta-b" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <!-- Resultado -->
+  <section id="final" class="pantalla final" hidden aria-live="polite"></section>
+
+  <dialog id="dlg-ayuda" class="dialogo">
+    <form method="dialog">
+      <h2 data-t="ayuda">Cómo se juega</h2>
+      <p data-t="ayuda1"></p>
+      <p data-t="ayuda2"></p>
+      <p data-t="ayuda3"></p>
+      <p class="nota" data-t="fuentes"></p>
+      <p class="nota"><a href="privacy.html" id="enlace-privacidad" data-t="privacidad">Privacidad</a></p>
+      <button class="boton" value="ok" data-t="aJugar">A jugar</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-estadisticas" class="dialogo">
+    <form method="dialog">
+      <h2 data-t="estadisticas">Estadísticas</h2>
+      <div id="estadisticas"></div>
+      <button class="boton" value="ok" data-t="cerrar">Cerrar</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-ajustes" class="dialogo">
+    <form method="dialog">
+      <h2 data-t="ajustes">Ajustes</h2>
+      <label class="campo"><span data-t="idioma">Idioma</span><select id="sel-idioma"></select></label>
+      <label class="casilla" id="fila-aviso" hidden><input type="checkbox" id="aviso-diario"><span data-t="aviso"></span></label>
+      <button class="boton" value="ok" data-t="cerrar">Cerrar</button>
+    </form>
+  </dialog>
+
+  <div class="aviso-flotante" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
