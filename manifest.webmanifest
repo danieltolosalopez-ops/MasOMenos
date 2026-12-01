@@ -1,0 +1,19 @@
+{
+  "name": "Más o Menos · El mundo en cifras",
+  "short_name": "Más o Menos",
+  "description": "Juego diario: ¿qué país tiene más habitantes, qué montaña es más alta? 10 duelos de cifras cada día. More or Less: the world in numbers.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#18191D",
+  "theme_color": "#18191D",
+  "categories": ["games", "education", "trivia"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
