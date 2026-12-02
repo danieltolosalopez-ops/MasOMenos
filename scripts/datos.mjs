@@ -16,6 +16,8 @@ const DIAS_FUTUROS = 400;     // retos diarios que se dejan preparados
 const DIAS_FIJOS = 15;        // los días ya jugados y los próximos 15 no cambian al regenerar
 // Elementos con datos erróneos o poco conocidos que no deben salir (códigos de país o de Wikidata, p. ej. "Q12345").
 const EXCLUIR = new Set(JSON.parse(await readFile(new URL('./excluir.json', import.meta.url), 'utf8').catch(() => '[]')));
+// Códigos de países que ya no existen (Unión Soviética, Yugoslavia…): no tienen bandera y se verían como letras sueltas.
+const ISO_ANTIGUOS = new Set(['SU', 'YU', 'CS', 'DD', 'ZR', 'TP', 'BU', 'AN', 'YD', 'NT']);
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -191,7 +193,7 @@ async function cosas() {
       if (!porId.has(id)) porId.set(id, { filas: [], isos: new Set(), links: Number(f.links) });
       const e = porId.get(id);
       e.filas.push(f);
-      if (f.iso) e.isos.add(f.iso);
+      if (f.iso && !ISO_ANTIGUOS.has(f.iso)) e.isos.add(f.iso);
     }
     let lista = [...porId].map(([id, e]) => ({ id, v: elegirValor(e.filas, c.elegir) * c.escala, isos: [...e.isos].sort().slice(0, 2), links: e.links }))
       .filter((x) => Number.isFinite(x.v) && x.v >= c.rango[0] && x.v <= c.rango[1] && !EXCLUIR.has(x.id))
