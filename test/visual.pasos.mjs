@@ -26,6 +26,10 @@ export default async ({ ir, js, clic, esperar, captura }) => {
   const marcador = await js("document.querySelector('.marcador').textContent");
   ok(/^\d+\/10$/.test(marcador), 'Marcador ' + marcador);
   ok((await js("document.querySelectorAll('.repaso li').length")) === 10, 'Repaso de los 10 duelos');
+  // Ni el nombre más largo de los datos (un lago con 45 letras seguidas en francés) puede salirse de la pantalla
+  ok(await js(`(() => { const ul = document.querySelector('.repaso'), li = ul.firstElementChild.cloneNode(true);
+    li.lastElementChild.textContent = 'Superficie du lac : Chargoggagoggmanchauggagoggchaubunagungamaugg 5,8 · Lac de Zoug 38,3';
+    ul.append(li); const cabe = li.scrollWidth <= ul.clientWidth && li.lastElementChild.scrollWidth <= li.lastElementChild.clientWidth; li.remove(); return cabe; })()`), 'Un nombre muy largo se sale del repaso');
   await captura('04-final');
   // Al volver, el reto aparece como hecho y conserva el resultado
   await ir('?otra=1'); await esperar(900);

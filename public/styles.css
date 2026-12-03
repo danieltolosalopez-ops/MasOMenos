@@ -106,7 +106,7 @@ button, select, input { font: inherit; color: inherit; }
 .marcador small { font-size: .35em; color: var(--gris); }
 .cuadros { font-size: 26px; letter-spacing: 2px; margin: 0; }
 .repaso { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--tinta); }
-.repaso li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 15px; line-height: 1.35; }
+.repaso li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .repaso b { font-family: var(--cifras); font-weight: 400; }
 .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
 .cuenta { color: var(--gris); margin: 0; }
