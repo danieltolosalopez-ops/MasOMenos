@@ -7,6 +7,7 @@
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { INICIO, ORDEN_CATS, azar, generarReto, numeroDelDia, fechaLocal } from '../public/juego.js';
 
 const SALIDA = path.resolve(process.argv[2] || 'public/datos');
@@ -213,9 +214,30 @@ async function cosas() {
 }
 
 // ── Retos diarios ────────────────────────────────────────────────────────────
-async function retos(cats, anterior) {
-  const porCat = Object.fromEntries(Object.entries(cats).map(([c, l]) => [c, l.map((x) => ({ id: x[0], v: x[1] }))]));
-  const existe = new Set(Object.entries(porCat).flatMap(([c, l]) => l.map((x) => `${c}/${x.id}`)));
+/**
+ * Los retos fijos (los ya jugados y los próximos DIAS_FIJOS días) no pueden cambiar. Si alguno de sus
+ * elementos ya no viene en los datos nuevos (por ejemplo, Wikidata lo ha dejado fuera de los más
+ * conocidos), se añade el de los datos anteriores. Devuelve esos elementos («categoría/id»), que no se
+ * usan para retos nuevos.
+ */
+export function conservarFijos(cats, previos, anterior, hoy) {
+  const conservados = new Set();
+  if (anterior?.inicio !== INICIO) return conservados;
+  for (const dia of (anterior.dias || []).slice(0, hoy + DIAS_FIJOS)) {
+    for (const [c, ...ids] of dia) {
+      for (const id of ids) {
+        if (!cats[c] || cats[c].some((x) => x[0] === id)) continue;
+        const viejo = previos?.cats?.[c]?.find((x) => x[0] === id);
+        if (viejo) { cats[c].push(viejo); conservados.add(`${c}/${id}`); }
+      }
+    }
+  }
+  return conservados;
+}
+
+async function retos(cats, anterior, conservados = new Set()) {
+  const porCat = Object.fromEntries(Object.entries(cats).map(([c, l]) => [c, l.filter((x) => !conservados.has(`${c}/${x[0]}`)).map((x) => ({ id: x[0], v: x[1] }))]));
+  const existe = new Set(Object.entries(cats).flatMap(([c, l]) => l.map((x) => `${c}/${x[0]}`)));
   const hoy = numeroDelDia(fechaLocal());
   const dias = [];
   for (let n = 1; n <= Math.max(hoy, 1) + DIAS_FUTUROS; n++) {
@@ -236,6 +258,8 @@ async function main() {
   Object.assign(cats, await cosas());
   // Si una fuente falla este mes, se conservan los datos anteriores de esa categoría.
   for (const c of ORDEN_CATS) if (!(cats[c]?.length >= 20) && previos?.cats?.[c]?.length) { cats[c] = previos.cats[c]; console.warn(`  ${c}: se reutilizan los datos anteriores`); }
+  const conservados = conservarFijos(cats, previos, anterior, numeroDelDia(fechaLocal()));
+  if (conservados.size) console.warn(`  Se conservan porque salen en retos fijos: ${[...conservados].join(', ')}`);
   const faltan = ORDEN_CATS.filter((c) => (cats[c] || []).length < 20);
   if (faltan.length > 3) throw new Error(`Faltan datos en demasiadas categorías: ${faltan.join(', ')}`);
   const items = {
@@ -244,9 +268,10 @@ async function main() {
     cats: Object.fromEntries(ORDEN_CATS.filter((c) => cats[c]?.length >= 20).map((c) => [c, cats[c]])),
   };
   await writeFile(path.join(SALIDA, 'items.json'), JSON.stringify(items));
-  const diario = await retos(items.cats, anterior);
+  const diario = await retos(items.cats, anterior, conservados);
   await writeFile(path.join(SALIDA, 'diario.json'), JSON.stringify(diario));
   console.log(`Listo: ${Object.values(items.cats).reduce((a, l) => a + l.length, 0)} elementos en ${Object.keys(items.cats).length} categorías; ${diario.dias.length} retos diarios.`);
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// Solo se ejecuta al lanzarlo con node (las pruebas importan conservarFijos sin generar nada).
+if (import.meta.url === pathToFileURL(path.resolve(process.argv[1] || '')).href) main().catch((e) => { console.error(e); process.exit(1); });
