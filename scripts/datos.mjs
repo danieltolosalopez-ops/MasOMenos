@@ -15,8 +15,10 @@ const IDIOMAS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
 const UA = 'MasOMenosGame/1.0 (https://github.com/danieltolosalopez-ops/MasOMenos; juego educativo)';
 const DIAS_FUTUROS = 400;     // retos diarios que se dejan preparados
 const DIAS_FIJOS = 15;        // los días ya jugados y los próximos 15 no cambian al regenerar
-// Elementos con datos erróneos o poco conocidos que no deben salir (códigos de país o de Wikidata, p. ej. "Q12345").
+// Elementos con datos erróneos o poco conocidos que no deben salir (códigos de país o de Wikidata, p. ej. "Q12345"),
+// o que no deben salir solo en un tema, con «tema:código» (p. ej. "pais_area:CA": Canadá sí sale, pero no su superficie).
 const EXCLUIR = new Set(JSON.parse(await readFile(new URL('./excluir.json', import.meta.url), 'utf8').catch(() => '[]')));
+export const excluido = (lista, cat, id) => lista.has(id) || lista.has(`${cat}:${id}`);
 // Códigos de países que ya no existen (Unión Soviética, Yugoslavia…): no tienen bandera y se verían como letras sueltas.
 const ISO_ANTIGUOS = new Set(['SU', 'YU', 'CS', 'DD', 'ZR', 'TP', 'BU', 'AN', 'YD', 'NT']);
 
@@ -61,11 +63,12 @@ async function paises() {
     const id = p.id, iso = p.iso2Code;
     const habitantes = pob.get(id);
     if (!(habitantes >= 1e6) || EXCLUIR.has(iso)) continue; // países conocidos: más de un millón de habitantes
-    cats.pais_pob.push([iso, Math.round(habitantes)]);
-    if (sup.get(id) > 0) cats.pais_area.push([iso, Math.round(sup.get(id))]);
-    if (tierra.get(id) > 0) cats.pais_dens.push([iso, Math.round(habitantes / tierra.get(id))]);
-    if (vida.get(id) > 40 && vida.get(id) < 95) cats.pais_vida.push([iso, Math.round(vida.get(id) * 10) / 10]);
-    if (pib.get(id) > 100) cats.pais_pib.push([iso, Math.round(pib.get(id))]);
+    const meter = (cat, v) => { if (!excluido(EXCLUIR, cat, iso)) cats[cat].push([iso, v]); };
+    meter('pais_pob', Math.round(habitantes));
+    if (sup.get(id) > 0) meter('pais_area', Math.round(sup.get(id)));
+    if (tierra.get(id) > 0) meter('pais_dens', Math.round(habitantes / tierra.get(id)));
+    if (vida.get(id) > 40 && vida.get(id) < 95) meter('pais_vida', Math.round(vida.get(id) * 10) / 10);
+    if (pib.get(id) > 100) meter('pais_pib', Math.round(pib.get(id)));
   }
   for (const [c, l] of Object.entries(cats)) console.log(`  ${c}: ${l.length}`);
   return cats;
@@ -197,7 +200,7 @@ async function cosas() {
       if (f.iso && !ISO_ANTIGUOS.has(f.iso)) e.isos.add(f.iso);
     }
     let lista = [...porId].map(([id, e]) => ({ id, v: elegirValor(e.filas, c.elegir) * c.escala, isos: [...e.isos].sort().slice(0, 2), links: e.links }))
-      .filter((x) => Number.isFinite(x.v) && x.v >= c.rango[0] && x.v <= c.rango[1] && !EXCLUIR.has(x.id))
+      .filter((x) => Number.isFinite(x.v) && x.v >= c.rango[0] && x.v <= c.rango[1] && !excluido(EXCLUIR, cat, x.id))
       .sort((a, b) => b.links - a.links)
       .slice(0, c.max);
     const nombres = await etiquetas(lista.map((x) => x.id));

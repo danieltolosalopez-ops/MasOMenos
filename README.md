@@ -20,7 +20,7 @@ No hay que configurar nada: cada cambio en `main` publica la web (workflow **Pro
 - **Banco Mundial** (CC BY 4.0): países de más de un millón de habitantes.
 - **Wikidata** (CC0): las ciudades, montañas, ríos, edificios, lagos e islas más conocidos (los que tienen artículo en más Wikipedias), con su nombre en cada idioma.
 
-Si una fuente falla, se conservan las cifras del mes anterior. Si alguna cifra de Wikidata está mal o un elemento es demasiado desconocido, se añade su código (por ejemplo `"Q12345"`, o `"XX"` para un país) a `scripts/excluir.json` y se vuelve a lanzar **Generar los datos**. Los retos ya jugados y los de las próximas dos semanas nunca cambian.
+Si una fuente falla, se conservan las cifras del mes anterior. Si alguna cifra de Wikidata está mal o un elemento es demasiado desconocido, se añade su código (por ejemplo `"Q12345"`, o `"XX"` para un país; `"pais_area:XX"` quita solo ese dato del país, aquí su superficie) a `scripts/excluir.json` y se vuelve a lanzar **Generar los datos**. Los retos ya jugados y los de las próximas dos semanas nunca cambian.
 
 ## Idiomas
 

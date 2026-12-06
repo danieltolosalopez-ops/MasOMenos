@@ -1,7 +1,7 @@
 // Pruebas del generador de datos (sin conexión): node --test test/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conservarFijos } from '../scripts/datos.mjs';
+import { conservarFijos, excluido } from '../scripts/datos.mjs';
 import { INICIO } from '../public/juego.js';
 
 test('los retos fijos conservan sus elementos aunque falten en los datos nuevos', () => {
@@ -24,4 +24,13 @@ test('los retos fijos conservan sus elementos aunque falten en los datos nuevos'
   const otros = { edificio: [e('Q2', 210)] };
   assert.equal(conservarFijos(otros, previos, { inicio: '2000-01-01', dias }, 1).size, 0);
   assert.equal(otros.edificio.length, 1);
+});
+
+test('excluir.json quita un elemento entero o solo de un tema («tema:código»)', () => {
+  const lista = new Set(['Q1', 'XX', 'pais_area:CA']);
+  assert.ok(excluido(lista, 'edificio', 'Q1'));
+  assert.ok(excluido(lista, 'pais_pob', 'XX'));
+  assert.ok(excluido(lista, 'pais_area', 'CA'), 'la superficie de Canadá no sale');
+  assert.ok(!excluido(lista, 'pais_pob', 'CA'), 'la población de Canadá sí sale');
+  assert.ok(!excluido(lista, 'edificio', 'Q2'));
 });
